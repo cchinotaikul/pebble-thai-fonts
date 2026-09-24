@@ -186,6 +186,7 @@ class Font:
         self.offset_tables = [[] for _ in range(self.table_size)]
         self.heightoffset = 0
         self.fauxbold = False
+        self.dilate = False
         self.thai_mark_raise = {}
 
     def compute_thai_mark_raise(self, clearance=1):
@@ -229,6 +230,28 @@ class Font:
 
     def set_fauxbold(self, fauxbold):
         self.fauxbold = fauxbold
+
+    def set_dilate(self, enabled):
+        """
+        Grow every stroke by one pixel, to the right and downward.
+
+        Noto Sans Thai Condensed at the smallest sizes renders at a uniform 1px,
+        which is exactly the input this needs: every stroke grows by the same
+        amount, so a uniform 1px glyph comes out a uniform 2px one. That is how
+        the bold slots match the 2px stem of the bold Latin next to them without
+        changing size. `fauxbold` cannot do this, because it only widens
+        horizontally and so leaves horizontal strokes at 1px.
+
+        The glyph is lifted by one row to compensate for growing downward, so
+        its bottom row -- and therefore the baseline -- does not move.
+
+        The advance is deliberately left alone. A dilated glyph grows into its
+        side bearing; widening the advance instead breaks combining marks,
+        which carry an advance of zero on purpose. Giving a tone mark an advance
+        of 1 walks the pen forward once per mark, so a syllable with a stack of
+        them drifts several pixels right of its base letters.
+        """
+        self.dilate = bool(enabled)
 
     def set_regex_filter(self, regex_string):
         if regex_string != ".*":
@@ -321,6 +344,17 @@ class Font:
             bottom -= self.thai_mark_raise.get(codepoint, 0)
         pixel_mode = self.face.glyph.bitmap.pixel_mode
 
+        if self.dilate:
+            if self.fauxbold:
+                raise ValueError('dilate and fauxbold cannot be combined')
+            if pixel_mode != 1:
+                raise ValueError('dilate needs a monochrome glyph bitmap')
+            # One pixel wider and taller, lifted one row so the bottom edge stays
+            # on the same baseline. The advance is untouched -- see set_dilate().
+            width += 1
+            height += 1
+            bottom -= 1
+
         glyph_structure = ''.join((
             '<',  # little_endian
             'B',  # bitmap_width
@@ -358,6 +392,20 @@ class Font:
                 glyph_bitmap.extend([1 if val > 127 else 0])
         else:
             raise Exception("Unsupported pixel mode: {}".format(pixel_mode))
+
+        if self.dilate:
+            # The rows above were unpacked at the source size; OR each set pixel
+            # into itself and its right, lower and lower-right neighbours, in the
+            # one-larger box the glyph header was already written for.
+            source_width = bitmap.width
+            grown = [0] * (width * height)
+            for r in range(bitmap.rows):
+                for c in range(source_width):
+                    if glyph_bitmap[r * source_width + c]:
+                        for dr in (0, 1):
+                            for dc in (0, 1):
+                                grown[(r + dr) * width + (c + dc)] = 1
+            glyph_bitmap = grown
 
         glyph_packed = []
         for word in grouper(32, glyph_bitmap, 0):

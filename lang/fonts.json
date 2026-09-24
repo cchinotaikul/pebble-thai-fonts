@@ -12,7 +12,8 @@
                 "ttf": "NotoSansThaiCond-Regular.ttf",
                 "height": 11,
                 "offset": 3,
-                "bold": false
+                "bold": false,
+                "dilate": true
             },
             "003": {
                 "ttf": "NotoSansThaiCond-Light.ttf",
@@ -24,7 +25,8 @@
                 "ttf": "NotoSansThaiCond-Regular.ttf",
                 "height": 14,
                 "offset": 4,
-                "bold": false
+                "bold": false,
+                "dilate": true
             },
             "005": {
                 "ttf": "NotoSansThaiCond-Light.ttf",
@@ -51,15 +53,15 @@
                 "bold": false
             },
             "009": {
-                "ttf": "NotoSansThaiCond-Medium.ttf",
-                "height": 27,
-                "offset": 9,
+                "ttf": "NotoSansThaiCond-Regular.ttf",
+                "height": 28,
+                "offset": 8,
                 "bold": false
             },
             "010": {
                 "ttf": "NotoSansThaiCond-SemiBold.ttf",
-                "height": 27,
-                "offset": 9,
+                "height": 28,
+                "offset": 8,
                 "bold": false
             },
             "011": {

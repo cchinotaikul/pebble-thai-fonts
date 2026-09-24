@@ -114,7 +114,7 @@ one-off hack — it'll apply correctly to any Thai TTF dropped into `ttf/`.
 Even after fix #2, tone marks raised to clear a vowel could still poke into
 the descender zone of the line above (visible as marks touching the bottoms
 of English letters like g/y/p on the previous line). Thai below-vowels
-(ุ ู) also descend further past the baseline than Latin descenders do, at
+(◌ุ ◌ู) also descend further past the baseline than Latin descenders do, at
 the same font size.
 
 **Fix, take one (rejected):** scale tone marks/vowels down independently of
@@ -149,6 +149,56 @@ script for the current mapping. `fauxbold` (Pebble's synthetic bold, which
 just smears the glyph one pixel over) is turned off everywhere in favor of
 using real weight files.
 
+### 5. The Small and Large notification text sizes
+
+The weights above were tuned against the Default notification text size, and
+two slots at each end of the range turned out wrong once the other sizes were
+tried on the watch. That is because PebbleOS doesn't scale one font for the
+text-size setting -- it switches which slots it draws from, in title/body pairs
+one step apart:
+
+| Text size | Title | Body |
+|---|---|---|
+| Small | 004 GOTHIC_18_BOLD | 005 GOTHIC_24 |
+| Default | 006 GOTHIC_24_BOLD | 007 GOTHIC_28 |
+| Large | 008 GOTHIC_28_BOLD | 009 GOTHIC_36 |
+
+So a badly tuned slot only shows up on one setting.
+
+**Large: the body read inconsistent against the English (slots 009/010).**
+Gothic 36 has 2px stems (3px bold) -- measured off a photo of the watch, since
+there is no Renaissance `.pbff` at 36px. Medium at 27px put only 38% of Thai
+straight strokes on 2px and most of the rest at 3px. Regular at 28px puts 90%
+there, and SemiBold at 28px puts 80% on the bold slot's 3px (Bold manages
+30%). Both heights are pinned in `make_fonts_json.py` rather than derived from
+a cap target, because 28px is where the strokes line up and 27px is not.
+
+**Small: the title read too thin against the bold English (slots 002/004).**
+The bold Latin here has 2px stems, and no Thai weight renders a consistent 2px
+stroke at 11-14px: at 14px, Bold puts only 52% of strokes on 2px and leaves
+35% at 1px, and going up to 15px fixes that but pushes the common tone marks
+(◌่ ◌้ ◌๊ ◌๋) flush against the top of the line box. Regular at these sizes
+renders at a uniform 1px, though, so instead of a heavier weight it is
+**dilated**: every set pixel is ORed into its right, lower and lower-right
+neighbours, turning a uniform 1px glyph into a uniform 2px one at the same
+size and mark geometry. Share of strokes on 2px went from 4% to 81% at slot
+004, with no enclosed counter closing up.
+
+Two things dilation must get right, both handled in `Font.set_dilate()`:
+
+- **The baseline.** Growing downward would sink the glyph a row, so it is
+  lifted one row to compensate and its bottom edge stays put.
+- **The advance.** It must not change. A dilated glyph grows into its side
+  bearing; widening the advance instead breaks combining marks, which carry
+  an advance of zero on purpose. Giving a tone mark an advance of 1 walks the
+  pen forward once per mark, so a syllable with a stack of them (วันที่ยุ่ง
+  has five) drifts several pixels right of its base letters. This was
+  shipped once and caught on hardware.
+
+Unlike `fauxbold`, which only widens horizontally and so leaves horizontal
+strokes thin, dilation thickens every stroke by the same amount -- which is
+why it only works on a glyph that is already uniform to begin with.
+
 ## Known limitations
 
 - **Vowel-over-tall-consonant collisions** (ปี่, ฝึก, ฟื้น) are not fixed.
@@ -159,6 +209,9 @@ using real weight files.
   condition in the source font, not something introduced by this fork.
 - **ำ (sara am)** has its own circle baked into the glyph at above-vowel
   height, so a raised tone mark can still lightly touch it (น้ำ).
+- **Thai headroom at slots 009/010 is 1-2px short of the guideline** (4-5
+  blank rows above the tallest mark against a target of 6), a side effect of
+  pinning the height at 28px. Not seen to cause trouble on the watch so far.
 - **Large display font variants (011–020)** are less tested. Weights for
   those were assigned by matching the *name* of the Latin display face they
   replace (e.g. Bitham Black → Thai Bold) rather than a measured stem width,
@@ -180,7 +233,7 @@ python build.py             # outputs build/langpack.pbl
 
 `lang/unicodes.json` controls which codepoints get pulled in (currently just
 the Thai block). `lang/fonts.json` maps each of the 20 Pebble font slots to
-a TTF, pixel height, baseline offset, and bold flag — `make_fonts_json.py`
+a TTF, pixel height, baseline offset, bold flag, and optional `dilate` flag — `make_fonts_json.py`
 computes this automatically from the target cap heights and headroom
 constraints described above, so edit the tables at the top of that script
 rather than `fonts.json` directly.

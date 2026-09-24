@@ -68,6 +68,7 @@ def build_font_objects(json_paths, fonts_metadata, variant, vert_size, pbff_type
             font_obj.set_heightoffset(font_offset)
             if font_type == FontType.TTF:
                 font_obj.set_fauxbold(variant_details.get('bold', False))
+                font_obj.set_dilate(variant_details.get('dilate', False))
                 # Lift Thai tone marks clear of the above-vowels.
                 font_obj.compute_thai_mark_raise(THAI_MARK_CLEARANCE)
             

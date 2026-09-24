@@ -9,6 +9,17 @@ Gothic 28 regular, 3px at Gothic 28 bold).
 Heights are then set so the Thai cap height matches the sizes already
 approved on-device, stepping down if the mark stack would otherwise reach
 into the descenders of the line above.
+
+The Gothic slots are not all used at once. PebbleOS switches which slots it
+draws notifications from with the notification text-size setting, in
+title/body pairs one step apart on the size ladder:
+
+    Small    title 004 GOTHIC_18_BOLD   body 005 GOTHIC_24
+    Default  title 006 GOTHIC_24_BOLD   body 007 GOTHIC_28
+    Large    title 008 GOTHIC_28_BOLD   body 009 GOTHIC_36
+
+so a slot tuned badly only shows up on one setting. Slots 002, 004, 009 and
+010 were retuned after testing Small and Large on the watch.
 """
 
 import json
@@ -19,19 +30,37 @@ import freetype
 sys.path.insert(0, '.')
 from utils.fontgen import FT_MONO_FLAGS, Font, FontType, THAI_LEVEL1, THAI_LEVEL2
 
-# slot: (line box, target Thai cap height, weight file)
+# slot: (line box, target Thai cap height, weight file[, pixel height[, dilate]])
+#
+# A fourth element pins the pixel height instead of deriving it from the cap
+# target. A fifth, if True, dilates the rendered glyphs by one pixel -- see
+# Font.set_dilate() in utils/fontgen.py.
 SLOTS = {
     # Gothic system fonts -- weight matched to the Latin stem width.
     "001": (14, 6, "NotoSansThaiCond-Light.ttf"),
-    "002": (14, 6, "NotoSansThaiCond-Regular.ttf"),
+    # The bold slots below Gothic 24 sit next to a 2px bold Latin, but Thai at
+    # 11-14px has no weight that renders a consistent 2px stroke: measured at
+    # 14px, Bold puts only 52% of straight strokes on 2px and leaves 35% at 1px,
+    # and 15px fixes that but pushes the common tone marks flush against the
+    # top of the line box. Regular at these sizes is a uniform 1px, so it is
+    # dilated to a uniform 2px instead, at the same size and mark geometry.
+    # Slot 004 is the notification title on the Small text-size setting.
+    "002": (14, 6, "NotoSansThaiCond-Regular.ttf", None, True),
     "003": (18, 8, "NotoSansThaiCond-Light.ttf"),
-    "004": (18, 8, "NotoSansThaiCond-Regular.ttf"),
+    "004": (18, 8, "NotoSansThaiCond-Regular.ttf", None, True),
     "005": (24, 11, "NotoSansThaiCond-Light.ttf"),
     "006": (24, 11, "NotoSansThaiCond-Regular.ttf"),
     "007": (28, 12, "NotoSansThaiCond-Medium.ttf"),
     "008": (28, 12, "NotoSansThaiCond-SemiBold.ttf"),
-    "009": (36, 15, "NotoSansThaiCond-Medium.ttf"),
-    "010": (36, 15, "NotoSansThaiCond-SemiBold.ttf"),
+    # Gothic 36 is the notification BODY on the Large text-size setting. Its
+    # stems were measured off a photo of the watch at 2px (3px for bold), as
+    # there is no Renaissance .pbff at 36px. Medium at 27px put only 38% of
+    # straight strokes on 2px and most of the rest at 3px; Regular at 28px puts
+    # 90% there, and SemiBold at 28px puts 80% on the bold slot's 3px against
+    # Bold's 30%. Both heights are pinned, since 28px is where the strokes line
+    # up and 27px is not.
+    "009": (36, 16, "NotoSansThaiCond-Regular.ttf", 28),
+    "010": (36, 16, "NotoSansThaiCond-SemiBold.ttf", 28),
     # Display fonts -- weight follows the name of the Latin face they replace.
     "011": (18, 8, "NotoSansThaiCond-Light.ttf"),
     "012": (30, 13, "NotoSansThaiCond-Bold.ttf"),
@@ -81,18 +110,26 @@ def headroom(path, box, height):
 variants = {}
 print(f"{'slot':>5s} {'box':>4s} {'weight':>10s} {'px':>3s} {'cap':>4s} "
       f"{'head':>5s} {'need':>5s}")
-for slot, (box, target_cap, ttf) in sorted(SLOTS.items()):
+for slot, spec in sorted(SLOTS.items()):
+    box, target_cap, ttf = spec[:3]
+    pinned = spec[3] if len(spec) > 3 else None
+    dilate = spec[4] if len(spec) > 4 else False
     # The line above descends about box/6 into this line.
     need = round(box / 6)
-    height = size_for_cap(ttf, target_cap)
-    while height > 7 and headroom(ttf, box, height) < need:
-        height -= 1
+    if pinned is not None:
+        height = pinned
+    else:
+        height = size_for_cap(ttf, target_cap)
+        while height > 7 and headroom(ttf, box, height) < need:
+            height -= 1
     variants[slot] = {
         "ttf": ttf,
         "height": height,
         "offset": box - height,
         "bold": False,
     }
+    if dilate:
+        variants[slot]["dilate"] = True
     weight = ttf.replace('NotoSansThaiCond-', '').replace('.ttf', '')
     print(f"{slot:>5s} {box:4d} {weight:>10s} {height:3d} "
           f"{cap_height(ttf, height):4d} {headroom(ttf, box, height):5d} {need:5d}")
