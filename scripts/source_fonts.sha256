@@ -1,0 +1,8 @@
+# SHA-256 of the source fonts that reproduce the committed ttf/*subset.ttf exactly.
+# Verified 2026-12-14. If scripts/fetch_source_fonts.sh prints different sums,
+# upstream has changed the font and regenerated subsets will differ from these.
+0193f5f033612496df6b45ee92ac3b335bc6a5a24ff95da55ca87b33e57dcf62  Cubic_11.ttf
+c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f  NotoSansJP[wght].ttf
+a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da  NotoSansSC[wght].ttf
+11a39f4555f3f959bb5aaa957a6797587ed8cf8e4c6d574a5f2c48e6d25ed6be  ark-pixel-12px-proportional-ja.ttf
+ccf37c070ad09a62828e4f433784710903684cc90c2f281eb435bd2e4dc53c01  ark-pixel-12px-proportional-zh_cn.ttf

@@ -32,8 +32,20 @@ THAI_LEVEL1 = frozenset({0x0E31, 0x0E34, 0x0E35, 0x0E36, 0x0E37, 0x0E47, 0x0E4D}
 THAI_LEVEL2 = frozenset({0x0E48, 0x0E49, 0x0E4A, 0x0E4B, 0x0E4C, 0x0E4E})
 ELLIPSIS_CODEPOINT = 0x2026  # …
 
-FT_MONO_FLAGS = (freetype.FT_LOAD_RENDER | freetype.FT_LOAD_MONOCHROME
-                 | freetype.FT_LOAD_TARGET_MONO | freetype.FT_LOAD_FORCE_AUTOHINT)
+FT_MONO_BASE = (freetype.FT_LOAD_RENDER | freetype.FT_LOAD_MONOCHROME
+                | freetype.FT_LOAD_TARGET_MONO)
+
+# Forcing the autohinter is what made Thai stems come out a consistent width.
+# It does the opposite to Han: with three or four horizontal strokes competing
+# for the same few pixel rows, the hinter snaps some to 2px and leaves others at
+# 1px, which reads as a glyph with one visibly thin stroke. See HINTING_MODES.
+FT_MONO_FLAGS = FT_MONO_BASE | freetype.FT_LOAD_FORCE_AUTOHINT
+
+HINTING_MODES = {
+    'auto': FT_MONO_FLAGS,
+    'native': FT_MONO_BASE,
+    'none': FT_MONO_BASE | freetype.FT_LOAD_NO_HINTING,
+}
 
 HASH_TABLE_SIZE = 255
 OFFSET_TABLE_MAX_SIZE = 128
@@ -186,8 +198,66 @@ class Font:
         self.offset_tables = [[] for _ in range(self.table_size)]
         self.heightoffset = 0
         self.fauxbold = False
-        self.dilate = False
         self.thai_mark_raise = {}
+        self.baseline_shift = 0
+        self.load_flags = FT_MONO_FLAGS
+        self.dilate = False
+
+    def set_dilate(self, enabled):
+        """
+        Grow every stroke by one pixel, right and down.
+
+        This is the only way to reach a 3px Han stroke inside a 28px line box:
+        the pixel fonts only draw 3px at 30px and up, which does not fit. Applied
+        to an already-uniform 2px bitmap it gives a uniform 3px one, because
+        every stroke grows by the same amount -- unlike the existing fauxbold,
+        which only widens horizontally and so leaves horizontal strokes thin.
+
+        Only safe on bitmaps that are uniform to begin with, and only where the
+        counters are wide enough to survive it. Verified per slot by
+        make_cj_fonts_json.py, which refuses to write a dilated variant that
+        closes a counter.
+        """
+        self.dilate = bool(enabled)
+
+    def set_hinting(self, mode):
+        """
+        'auto' forces FreeType's autohinter (right for Thai and Latin),
+        'none' disables hinting entirely (right for Han -- see HINTING_MODES),
+        'native' uses the font's own instructions if it still has any.
+        """
+        if mode is None:
+            return
+        if mode not in HINTING_MODES:
+            raise KeyError(f'unknown hinting mode {mode!r}; '
+                           f'expected one of {sorted(HINTING_MODES)}')
+        self.load_flags = HINTING_MODES[mode]
+
+    def set_baseline_shift(self, rows):
+        """
+        Move every glyph in this font up by `rows` pixels.
+        The pipeline forces height + offset to equal the slot's line box, which
+        leaves the pixel height as the only lever on vertical position. CJ
+        glyphs sit on the baseline rather than hanging from the line top, so
+        they need a sub-pixel-height nudge to land on the same baseline as the
+        Latin bitmap font in that slot.
+        """
+        self.baseline_shift = int(rows)
+
+    def set_weight(self, wght):
+        """
+        Pick a weight off a variable font's wght axis.
+        Subsetting a variable font resets its default instance, so any variable
+        TTF must have this called explicitly or it renders at the axis minimum.
+        """
+        if wght is None or self.type != FontType.TTF:
+            return
+        try:
+            self.face.set_var_design_coords([wght])
+        except Exception as exc:
+            raise Exception(
+                f'{self.ttf_path} has no variable axis to set wght={wght} on') from exc
+        self.face.set_pixel_sizes(0, self.max_height)
 
     def compute_thai_mark_raise(self, clearance=1):
         """
@@ -230,28 +300,6 @@ class Font:
 
     def set_fauxbold(self, fauxbold):
         self.fauxbold = fauxbold
-
-    def set_dilate(self, enabled):
-        """
-        Grow every stroke by one pixel, to the right and downward.
-
-        Noto Sans Thai Condensed at the smallest sizes renders at a uniform 1px,
-        which is exactly the input this needs: every stroke grows by the same
-        amount, so a uniform 1px glyph comes out a uniform 2px one. That is how
-        the bold slots match the 2px stem of the bold Latin next to them without
-        changing size. `fauxbold` cannot do this, because it only widens
-        horizontally and so leaves horizontal strokes at 1px.
-
-        The glyph is lifted by one row to compensate for growing downward, so
-        its bottom row -- and therefore the baseline -- does not move.
-
-        The advance is deliberately left alone. A dilated glyph grows into its
-        side bearing; widening the advance instead breaks combining marks,
-        which carry an advance of zero on purpose. Giving a tone mark an advance
-        of 1 walks the pen forward once per mark, so a syllable with a stack of
-        them drifts several pixels right of its base letters.
-        """
-        self.dilate = bool(enabled)
 
     def set_regex_filter(self, regex_string):
         if regex_string != ".*":
@@ -328,7 +376,7 @@ class Font:
         return glyph_header + b''.join(glyph_packed)
 
     def glyph_bits_ttf(self, gindex, codepoint=None):
-        flags = (freetype.FT_LOAD_RENDER if self.legacy else FT_MONO_FLAGS)
+        flags = (freetype.FT_LOAD_RENDER if self.legacy else self.load_flags)
         self.face.load_glyph(gindex, flags)
         bitmap = self.face.glyph.bitmap
         advance = self.face.glyph.advance.x / 64  # Convert 26.6 fixed float format to px
@@ -336,24 +384,26 @@ class Font:
         width = bitmap.width
         if self.fauxbold:
             width += 1
+        if self.dilate:
+            width += 1
         fauxbold_additional_byte = (bitmap.width % 8 == 0)
         height = bitmap.rows
+        if self.dilate:
+            height += 1
+            # NOTE: the advance is deliberately NOT touched here. A dilated
+            # glyph is one pixel wider, but it grows into its side bearing --
+            # widening the advance instead breaks combining marks, which carry
+            # an advance of zero on purpose. Giving a Thai tone mark an advance
+            # of 1 walks the pen forward once per mark, so a syllable with a
+            # stack of them drifts several pixels right of its base letters.
         left = self.face.glyph.bitmap_left
         bottom = self.max_height - self.face.glyph.bitmap_top + self.heightoffset
+        bottom -= self.baseline_shift
+        if self.dilate:
+            bottom -= 1
         if codepoint is not None:
             bottom -= self.thai_mark_raise.get(codepoint, 0)
         pixel_mode = self.face.glyph.bitmap.pixel_mode
-
-        if self.dilate:
-            if self.fauxbold:
-                raise ValueError('dilate and fauxbold cannot be combined')
-            if pixel_mode != 1:
-                raise ValueError('dilate needs a monochrome glyph bitmap')
-            # One pixel wider and taller, lifted one row so the bottom edge stays
-            # on the same baseline. The advance is untouched -- see set_dilate().
-            width += 1
-            height += 1
-            bottom -= 1
 
         glyph_structure = ''.join((
             '<',  # little_endian
@@ -394,9 +444,8 @@ class Font:
             raise Exception("Unsupported pixel mode: {}".format(pixel_mode))
 
         if self.dilate:
-            # The rows above were unpacked at the source size; OR each set pixel
-            # into itself and its right, lower and lower-right neighbours, in the
-            # one-larger box the glyph header was already written for.
+            # The rows above were unpacked at the source size; grow them into
+            # the one-larger box the header was already written for.
             source_width = bitmap.width
             grown = [0] * (width * height)
             for r in range(bitmap.rows):

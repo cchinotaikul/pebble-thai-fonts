@@ -125,5 +125,497 @@
                 "bold": false
             }
         }
+    },
+    {
+        "name": "ArkPixelCN",
+        "script": "cj",
+        "hinting": "none",
+        "priority": 1,
+        "variants": {
+            "001": {
+                "ttf": "ArkPixel12-zh_cn-subset.ttf",
+                "height": 12,
+                "offset": 2,
+                "bold": false,
+                "shift": 1
+            },
+            "002": {
+                "ttf": "ArkPixel12-zh_cn-subset.ttf",
+                "height": 12,
+                "offset": 2,
+                "bold": false,
+                "shift": 1
+            },
+            "003": {
+                "ttf": "ArkPixel12-zh_cn-subset.ttf",
+                "height": 12,
+                "offset": 6,
+                "bold": false,
+                "shift": 1
+            },
+            "004": {
+                "ttf": "ArkPixel12-zh_cn-subset.ttf",
+                "height": 18,
+                "offset": 0,
+                "bold": false,
+                "shift": 2
+            },
+            "005": {
+                "ttf": "ArkPixel12-zh_cn-subset.ttf",
+                "height": 18,
+                "offset": 6,
+                "bold": false,
+                "shift": 2
+            },
+            "006": {
+                "ttf": "ArkPixel12-zh_cn-subset.ttf",
+                "height": 18,
+                "offset": 6,
+                "bold": false,
+                "shift": 2
+            },
+            "007": {
+                "ttf": "ArkPixel12-zh_cn-subset.ttf",
+                "height": 24,
+                "offset": 4,
+                "bold": false,
+                "shift": 2
+            },
+            "008": {
+                "ttf": "ArkPixel12-zh_cn-subset.ttf",
+                "height": 24,
+                "offset": 4,
+                "bold": false,
+                "shift": 2,
+                "dilate": true
+            },
+            "009": {
+                "ttf": "ArkPixel12-zh_cn-subset.ttf",
+                "height": 24,
+                "offset": 12,
+                "bold": false,
+                "shift": 2
+            },
+            "010": {
+                "ttf": "ArkPixel12-zh_cn-subset.ttf",
+                "height": 30,
+                "offset": 6,
+                "bold": false,
+                "shift": 3
+            }
+        }
+    },
+    {
+        "name": "ArkPixelJP",
+        "script": "cj",
+        "hinting": "none",
+        "priority": 1,
+        "variants": {
+            "001": {
+                "ttf": "ArkPixel12-ja-subset.ttf",
+                "height": 12,
+                "offset": 2,
+                "bold": false,
+                "shift": 1
+            },
+            "002": {
+                "ttf": "ArkPixel12-ja-subset.ttf",
+                "height": 12,
+                "offset": 2,
+                "bold": false,
+                "shift": 1
+            },
+            "003": {
+                "ttf": "ArkPixel12-ja-subset.ttf",
+                "height": 12,
+                "offset": 6,
+                "bold": false,
+                "shift": 1
+            },
+            "004": {
+                "ttf": "ArkPixel12-ja-subset.ttf",
+                "height": 18,
+                "offset": 0,
+                "bold": false,
+                "shift": 2
+            },
+            "005": {
+                "ttf": "ArkPixel12-ja-subset.ttf",
+                "height": 18,
+                "offset": 6,
+                "bold": false,
+                "shift": 2
+            },
+            "006": {
+                "ttf": "ArkPixel12-ja-subset.ttf",
+                "height": 18,
+                "offset": 6,
+                "bold": false,
+                "shift": 2
+            },
+            "007": {
+                "ttf": "ArkPixel12-ja-subset.ttf",
+                "height": 24,
+                "offset": 4,
+                "bold": false,
+                "shift": 2
+            },
+            "008": {
+                "ttf": "ArkPixel12-ja-subset.ttf",
+                "height": 24,
+                "offset": 4,
+                "bold": false,
+                "shift": 2,
+                "dilate": true
+            },
+            "009": {
+                "ttf": "ArkPixel12-ja-subset.ttf",
+                "height": 24,
+                "offset": 12,
+                "bold": false,
+                "shift": 2
+            },
+            "010": {
+                "ttf": "ArkPixel12-ja-subset.ttf",
+                "height": 30,
+                "offset": 6,
+                "bold": false,
+                "shift": 3
+            }
+        }
+    },
+    {
+        "name": "Cubic11CN",
+        "script": "cj",
+        "hinting": "none",
+        "priority": 2,
+        "variants": {
+            "001": {
+                "ttf": "Cubic11-cn-subset.ttf",
+                "height": 11,
+                "offset": 3,
+                "bold": false,
+                "shift": 2
+            },
+            "002": {
+                "ttf": "Cubic11-cn-subset.ttf",
+                "height": 11,
+                "offset": 3,
+                "bold": false,
+                "shift": 2
+            },
+            "003": {
+                "ttf": "Cubic11-cn-subset.ttf",
+                "height": 11,
+                "offset": 7,
+                "bold": false,
+                "shift": 2
+            },
+            "004": {
+                "ttf": "Cubic11-cn-subset.ttf",
+                "height": 18,
+                "offset": 0,
+                "bold": false,
+                "shift": 3
+            },
+            "005": {
+                "ttf": "Cubic11-cn-subset.ttf",
+                "height": 18,
+                "offset": 6,
+                "bold": false,
+                "shift": 3
+            },
+            "006": {
+                "ttf": "Cubic11-cn-subset.ttf",
+                "height": 18,
+                "offset": 6,
+                "bold": false,
+                "shift": 3
+            },
+            "007": {
+                "ttf": "Cubic11-cn-subset.ttf",
+                "height": 24,
+                "offset": 4,
+                "bold": false,
+                "shift": 4
+            },
+            "008": {
+                "ttf": "Cubic11-cn-subset.ttf",
+                "height": 24,
+                "offset": 4,
+                "bold": false,
+                "shift": 4,
+                "dilate": true
+            },
+            "009": {
+                "ttf": "Cubic11-cn-subset.ttf",
+                "height": 24,
+                "offset": 12,
+                "bold": false,
+                "shift": 4
+            },
+            "010": {
+                "ttf": "Cubic11-cn-subset.ttf",
+                "height": 30,
+                "offset": 6,
+                "bold": false,
+                "shift": 5
+            }
+        }
+    },
+    {
+        "name": "Cubic11JP",
+        "script": "cj",
+        "hinting": "none",
+        "priority": 2,
+        "variants": {
+            "001": {
+                "ttf": "Cubic11-jp-subset.ttf",
+                "height": 11,
+                "offset": 3,
+                "bold": false,
+                "shift": 2
+            },
+            "002": {
+                "ttf": "Cubic11-jp-subset.ttf",
+                "height": 11,
+                "offset": 3,
+                "bold": false,
+                "shift": 2
+            },
+            "003": {
+                "ttf": "Cubic11-jp-subset.ttf",
+                "height": 11,
+                "offset": 7,
+                "bold": false,
+                "shift": 2
+            },
+            "004": {
+                "ttf": "Cubic11-jp-subset.ttf",
+                "height": 18,
+                "offset": 0,
+                "bold": false,
+                "shift": 3
+            },
+            "005": {
+                "ttf": "Cubic11-jp-subset.ttf",
+                "height": 18,
+                "offset": 6,
+                "bold": false,
+                "shift": 3
+            },
+            "006": {
+                "ttf": "Cubic11-jp-subset.ttf",
+                "height": 18,
+                "offset": 6,
+                "bold": false,
+                "shift": 3
+            },
+            "007": {
+                "ttf": "Cubic11-jp-subset.ttf",
+                "height": 24,
+                "offset": 4,
+                "bold": false,
+                "shift": 4
+            },
+            "008": {
+                "ttf": "Cubic11-jp-subset.ttf",
+                "height": 24,
+                "offset": 4,
+                "bold": false,
+                "shift": 4,
+                "dilate": true
+            },
+            "009": {
+                "ttf": "Cubic11-jp-subset.ttf",
+                "height": 24,
+                "offset": 12,
+                "bold": false,
+                "shift": 4
+            },
+            "010": {
+                "ttf": "Cubic11-jp-subset.ttf",
+                "height": 30,
+                "offset": 6,
+                "bold": false,
+                "shift": 5
+            }
+        }
+    },
+    {
+        "name": "NotoSansSC",
+        "script": "cj",
+        "hinting": "none",
+        "priority": 3,
+        "variants": {
+            "001": {
+                "ttf": "NotoSansSC-CJsubset.ttf",
+                "height": 12,
+                "offset": 2,
+                "bold": false,
+                "shift": 1,
+                "wght": 200
+            },
+            "002": {
+                "ttf": "NotoSansSC-CJsubset.ttf",
+                "height": 12,
+                "offset": 2,
+                "bold": false,
+                "shift": 1,
+                "wght": 200
+            },
+            "003": {
+                "ttf": "NotoSansSC-CJsubset.ttf",
+                "height": 12,
+                "offset": 6,
+                "bold": false,
+                "shift": 1,
+                "wght": 200
+            },
+            "004": {
+                "ttf": "NotoSansSC-CJsubset.ttf",
+                "height": 16,
+                "offset": 2,
+                "bold": false,
+                "shift": 1,
+                "wght": 300
+            },
+            "005": {
+                "ttf": "NotoSansSC-CJsubset.ttf",
+                "height": 16,
+                "offset": 8,
+                "bold": false,
+                "shift": 1,
+                "wght": 300
+            },
+            "006": {
+                "ttf": "NotoSansSC-CJsubset.ttf",
+                "height": 16,
+                "offset": 8,
+                "bold": false,
+                "shift": 1,
+                "wght": 300
+            },
+            "007": {
+                "ttf": "NotoSansSC-CJsubset.ttf",
+                "height": 20,
+                "offset": 8,
+                "bold": false,
+                "shift": 1,
+                "wght": 175
+            },
+            "008": {
+                "ttf": "NotoSansSC-CJsubset.ttf",
+                "height": 20,
+                "offset": 8,
+                "bold": false,
+                "shift": 1,
+                "wght": 175
+            },
+            "009": {
+                "ttf": "NotoSansSC-CJsubset.ttf",
+                "height": 20,
+                "offset": 16,
+                "bold": false,
+                "shift": 1,
+                "wght": 175
+            },
+            "010": {
+                "ttf": "NotoSansSC-CJsubset.ttf",
+                "height": 24,
+                "offset": 12,
+                "bold": false,
+                "shift": 2,
+                "wght": 100
+            }
+        }
+    },
+    {
+        "name": "NotoSansJP",
+        "script": "cj",
+        "hinting": "none",
+        "priority": 3,
+        "variants": {
+            "001": {
+                "ttf": "NotoSansJP-CJsubset.ttf",
+                "height": 12,
+                "offset": 2,
+                "bold": false,
+                "shift": 1,
+                "wght": 425
+            },
+            "002": {
+                "ttf": "NotoSansJP-CJsubset.ttf",
+                "height": 12,
+                "offset": 2,
+                "bold": false,
+                "shift": 1,
+                "wght": 425
+            },
+            "003": {
+                "ttf": "NotoSansJP-CJsubset.ttf",
+                "height": 12,
+                "offset": 6,
+                "bold": false,
+                "shift": 1,
+                "wght": 425
+            },
+            "004": {
+                "ttf": "NotoSansJP-CJsubset.ttf",
+                "height": 16,
+                "offset": 2,
+                "bold": false,
+                "shift": 1,
+                "wght": 100
+            },
+            "005": {
+                "ttf": "NotoSansJP-CJsubset.ttf",
+                "height": 16,
+                "offset": 8,
+                "bold": false,
+                "shift": 1,
+                "wght": 100
+            },
+            "006": {
+                "ttf": "NotoSansJP-CJsubset.ttf",
+                "height": 16,
+                "offset": 8,
+                "bold": false,
+                "shift": 1,
+                "wght": 100
+            },
+            "007": {
+                "ttf": "NotoSansJP-CJsubset.ttf",
+                "height": 20,
+                "offset": 8,
+                "bold": false,
+                "shift": 1,
+                "wght": 175
+            },
+            "008": {
+                "ttf": "NotoSansJP-CJsubset.ttf",
+                "height": 20,
+                "offset": 8,
+                "bold": false,
+                "shift": 1,
+                "wght": 175
+            },
+            "009": {
+                "ttf": "NotoSansJP-CJsubset.ttf",
+                "height": 20,
+                "offset": 16,
+                "bold": false,
+                "shift": 1,
+                "wght": 175
+            },
+            "010": {
+                "ttf": "NotoSansJP-CJsubset.ttf",
+                "height": 24,
+                "offset": 12,
+                "bold": false,
+                "shift": 2,
+                "wght": 150
+            }
+        }
     }
 ]

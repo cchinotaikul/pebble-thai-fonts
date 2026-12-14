@@ -50,6 +50,24 @@ those problems, described below.
 - Sized and weighted to sit visually consistent with the stock English
   bitmap font at every size
 
+## Optional: Thai + Chinese + Japanese pack
+
+`cj-thai-langpack.pbl` (about 3.0 MB, against 71 KB for Thai alone) is the
+same Thai pack with about 5,150 Chinese and Japanese characters added: the
+3,500 most frequent simplified Chinese characters, the Japanese-only kanji
+from the 3,000 most frequent in Japanese text, hiragana, katakana and CJK
+punctuation. Install one pack or the other, not both.
+
+Shared Han characters use mainland Chinese shapes; only Japanese-only kanji
+use Japanese shapes. The CJ glyphs come mostly from pixel fonts, because
+outline fonts rendered to 1 bit can't hold an even stroke width at these
+sizes. It fills the system text slots 001-010 (notifications, menus, most
+apps); the watchface display fonts 011-020 have Thai only. It has been
+tested on a Pebble Time 2 at all three notification text sizes.
+
+The design, the measurements behind it and its known limitations are in
+[`docs/CJ.md`](docs/CJ.md).
+
 ## Credits
 
 - **[Pyxzure/pebble-lang-gen](https://github.com/Pyxzure/pebble-lang-gen)**
@@ -69,6 +87,16 @@ those problems, described below.
   Pebble bitmap font, used here only as a measurement reference (stem width,
   cap height, descender depth) to size and weight the Thai glyphs against.
   Not redistributed in this repo.
+- **For the Chinese/Japanese pack only:**
+  [Ark Pixel](https://github.com/TakWolf/ark-pixel-font) by TakWolf (12px,
+  `zh_cn` and `ja`), [Cubic 11](https://github.com/ACh-K/Cubic-11) by ACh-K,
+  and [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc)
+  / [Noto Sans JP](https://github.com/google/fonts/tree/main/ofl/notosansjp),
+  all SIL OFL 1.1 (`ttf/OFL-ArkPixel.txt`, `ttf/OFL-Cubic11.txt`,
+  `ttf/OFL.txt`). Character lists from Jun Da's Modern Chinese character
+  frequency list (via [hanziDB](https://github.com/ruddfawcett/hanziDB.csv))
+  and the [aozora kanji frequency list](https://scriptin.github.io/kanji-frequency/).
+  The committed `ttf/*subset.ttf` files are subsets of these fonts.
 - Thanks to Claude (Anthropic) for pair-programming the font metrics
   analysis and the mark-stacking fix below.
 
@@ -238,6 +266,12 @@ computes this automatically from the target cap heights and headroom
 constraints described above, so edit the tables at the top of that script
 rather than `fonts.json` directly.
 
+`python build.py` builds whatever `lang/` describes, so with the CJ files
+present it produces the Thai + CJ pack. For the CJ slot table, character
+lists and source-font fetching, see "Rebuilding" in `docs/CJ.md`.
+`tools/packcheck.py` compares packs byte for byte and reports stroke-width
+consistency per slot.
+
 ## Installing
 
 1. Save `langpack.pbl` to your phone (Files/Downloads) rather than opening
@@ -253,5 +287,7 @@ The build scripts in this repo (patches to `build.py` and `utils/fontgen.py`)
 are shared under the same license as the upstream tool they're built on —
 [GPLv3](https://github.com/Pyxzure/pebble-lang-gen/blob/main/LICENSE), per
 `pebble-lang-gen`. The Thai glyphs come from Noto Sans Thai and are
-SIL OFL 1.1 — see `ttf/OFL.txt`. The generated `.pbl` bundles font data
+SIL OFL 1.1 — see `ttf/OFL.txt`. The Chinese/Japanese glyphs come from Ark
+Pixel, Cubic 11 and Noto Sans SC/JP, also SIL OFL 1.1 — see
+`ttf/OFL-ArkPixel.txt`, `ttf/OFL-Cubic11.txt` and `ttf/OFL.txt`. The generated `.pbl` bundles font data
 under the OFL; redistribute accordingly.

@@ -1,0 +1,4 @@
+build/
+__pycache__/
+# Full CJ source fonts, about 60 MB. Fetch with scripts/fetch_source_fonts.sh.
+ttf/source/

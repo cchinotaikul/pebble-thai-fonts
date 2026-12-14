@@ -29,9 +29,9 @@ def build_font_objects(json_paths, fonts_metadata, variant, vert_size, pbff_type
             output_spec = json.load(f)
             font_name = output_spec['font']
             font_metadata = fonts_metadata[font_name]
-            if variant not in font_metadata:
+            if variant not in font_metadata['variants']:
                 continue
-            variant_details = font_metadata[variant]
+            variant_details = font_metadata['variants'][variant]
 
             ttf_path = ""
             pbff_path = ""
@@ -68,9 +68,16 @@ def build_font_objects(json_paths, fonts_metadata, variant, vert_size, pbff_type
             font_obj.set_heightoffset(font_offset)
             if font_type == FontType.TTF:
                 font_obj.set_fauxbold(variant_details.get('bold', False))
+                font_obj.set_hinting(variant_details.get('hinting')
+                                     or font_metadata.get('hinting'))
+                font_obj.set_weight(variant_details.get('wght'))
+                font_obj.set_baseline_shift(variant_details.get('shift', 0))
                 font_obj.set_dilate(variant_details.get('dilate', False))
-                # Lift Thai tone marks clear of the above-vowels.
-                font_obj.compute_thai_mark_raise(THAI_MARK_CLEARANCE)
+                if font_metadata.get('script', 'thai') == 'thai':
+                    # Lift Thai tone marks clear of the above-vowels.
+                    # CJ has no stacking marks, so this is a no-op there and is
+                    # skipped rather than run over thousands of glyphs.
+                    font_obj.compute_thai_mark_raise(THAI_MARK_CLEARANCE)
             
             font_objects.append(font_obj)
     
@@ -128,19 +135,24 @@ def merge_fonts(fonts: List[Font]) -> Font:
         if not fonts:
             raise ValueError("No fonts to merge")
         
-        # Validate all fonts share same settings
-        ref_height = fonts[0].max_height
+        # Validate all fonts share the same line box. The pixel heights
+        # themselves may differ -- a 12px pixel font and an 18px outline font can
+        # share a slot -- because each font computes its glyphs' vertical offsets
+        # from its own height plus its own heightoffset, and those sum to the box.
+        ref_box = fonts[0].max_height + fonts[0].heightoffset
         ref_legacy = fonts[0].legacy
         for f in fonts:
-            if f.max_height != ref_height:
-                raise ValueError(f"Font height mismatch: {f.max_height} != {ref_height}")
+            if f.max_height + f.heightoffset != ref_box:
+                raise ValueError(
+                    f"Font line box mismatch: {f.max_height + f.heightoffset} != {ref_box}")
             if f.legacy != ref_legacy:
                 raise ValueError(f"Font legacy mode mismatch")
         
         # Create merged font with placeholder ttf_path
         merged = Font(FontType.MERGED, "", "", fonts[0].max_height, fonts[0].max_glyphs, fonts[0].legacy)
         merged.name = b"merged_font"
-        merged.heightoffset = fonts[0].heightoffset
+        merged.max_height = max(f.max_height for f in fonts)
+        merged.heightoffset = ref_box - merged.max_height
         
         glyph_entries = []
         merged.glyph_table.append(struct.pack('<I', 0))
@@ -149,6 +161,8 @@ def merge_fonts(fonts: List[Font]) -> Font:
         offset, next_offset, glyph_indices_lookup = add_glyph(merged, fonts[0], fg.WILDCARD_CODEPOINT, 4, 0, glyph_indices_lookup)
         glyph_entries.append((fg.WILDCARD_CODEPOINT, offset))
         next_offset = 4 + len(merged.glyph_table[-1])
+
+        claimed = set()
 
         for thisfont in fonts:
             codepoint, gindex = thisfont.get_first_char()
@@ -165,7 +179,8 @@ def merge_fonts(fonts: List[Font]) -> Font:
                 if gindex == 0:
                     raise Exception('0 index is reused by a non wildcard glyph')
 
-                if codepoint_is_in_subset(thisfont, codepoint):
+                if codepoint not in claimed and codepoint_is_in_subset(thisfont, codepoint):
+                    claimed.add(codepoint)
                     offset, next_offset, glyph_indices_lookup = add_glyph(merged, thisfont, codepoint, next_offset, gindex, glyph_indices_lookup)
                     glyph_entries.append((codepoint, offset))
 
@@ -176,14 +191,27 @@ def merge_fonts(fonts: List[Font]) -> Font:
         build_hash_table(merged, hash_bucket_sizes)
         return merged
 
-glyph_map_font: Dict[int, str] = {}
+# A codepoint maps to a LIST of fonts, not one font: the same character can be
+# drawn by a pixel font in the small slots and by an outline font in the large
+# ones, and a font that turns out not to contain the glyph falls through to the
+# next one. Order within the list is priority order, resolved per slot below.
+glyph_map_font: Dict[int, List[str]] = {}
+
+
+def assign(codepoint, names):
+    for name in names:
+        if name not in glyph_map_font.setdefault(codepoint, []):
+            glyph_map_font[codepoint].append(name)
 
 # Build codepoint -> font map
 
 print("Building codepoint list")
 
-# Read all *.txt files in './lang/'
-for filename in os.listdir(LANG_DIR):
+# Read all *.txt files in './lang/'. Sorted, because directory order
+# differs between filesystems and the order decides each font's position
+# in the glyph table, so an unsorted read makes the output bytes depend on
+# the machine (the glyphs themselves come out the same either way).
+for filename in sorted(os.listdir(LANG_DIR)):
     if filename.endswith('.txt'):
         with open(LANG_DIR/filename, 'r', encoding='utf-8') as f:
             font_name = None
@@ -191,13 +219,15 @@ for filename in os.listdir(LANG_DIR):
                 line = line.strip()
                 if line.startswith('#') or line == '':
                     if line.startswith('#font:'):
-                        font_name = line.split(':', 1)[1].strip()
+                        # '#font:A,B' means try A first, then fall back to B.
+                        font_name = [n.strip() for n in
+                                     line.split(':', 1)[1].split(',') if n.strip()]
                     continue
                 if font_name is None:
                     raise Exception('Font file not specified in ' + filename)
                 for ch in line:
                     if font_name:
-                        glyph_map_font[ord(ch)] = font_name
+                        assign(ord(ch), font_name)
 
 # Read './lang/unicodes.json'
 unicodes_path = LANG_DIR/'unicodes.json'
@@ -211,17 +241,19 @@ for spec in unicode_specs:
     if font_name is None:
         raise KeyError(f'unicode spec with name {spec.get("name")} must have "font" specified')
 
+    names = font_name if isinstance(font_name, list) else [font_name]
     for cp in range(start_cp, end_cp + 1):
-        if font_name:
-            glyph_map_font[cp] = font_name
+        if names:
+            assign(cp, names)
 
 glyph_inv_font: Dict[str, List[int]] = {}
 
 # Build the inverse mappings
-for key, value in glyph_map_font.items():
-    if value not in glyph_inv_font:
-        glyph_inv_font[value] = []
-    glyph_inv_font[value].append(key)
+for key, values in glyph_map_font.items():
+    for value in values:
+        if value not in glyph_inv_font:
+            glyph_inv_font[value] = []
+        glyph_inv_font[value].append(key)
 
 json_paths = []
 
@@ -249,7 +281,15 @@ for font_name in glyph_inv_font:
     with open(output_path, 'w', encoding='utf-8') as f:
         json.dump(output_data, f, indent=2, ensure_ascii=False)
     json_paths.append(output_path)
-    print(f"Saved: {output_path}")
+    print(f"Saved: {output_path} ({len(sorted_codepoints)} codepoints)")
+
+# Lower "priority" in fonts.json is tried first. Fonts with no priority set keep
+# their existing position ahead of everything that does.
+_priorities = {}
+with open(LANG_DIR / 'fonts.json', 'r', encoding='utf-8') as f:
+    for spec in json.load(f):
+        _priorities[spec['name']] = spec.get('priority', 0)
+json_paths.sort(key=lambda path: _priorities.get(Path(path).stem, 0))
 
 if len(json_paths) < 1:
     raise Exception("No JSON files found. Exiting.")
@@ -259,7 +299,7 @@ fonts_path = LANG_DIR / 'fonts.json'
 fonts_metadata = {}
 with open(fonts_path, 'r', encoding='utf-8') as f:
     fonts_specs = json.load(f)
-    fonts_metadata = dict([(font_spec['name'], font_spec['variants']) for font_spec in fonts_specs])
+    fonts_metadata = dict([(font_spec['name'], font_spec) for font_spec in fonts_specs])
 
 # Build the character set
 
