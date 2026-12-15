@@ -97,7 +97,7 @@ size it writes and warns if one would produce a thin stroke.
 | 001 | Gothic 14 | 1px | 12 | 11px | 1px |
 | 002 | Gothic 14 bold | 2px | 12 | 11px | 1px |
 | 003 | Gothic 18 | 1px | 12 | 11px | 1px |
-| 004 | Gothic 18 bold | 2px | 18 | 17px | 2px |
+| 004 | Gothic 18 bold | 2px | 15 | 14px | mixed 1-2px |
 | 005 | Gothic 24 | 1px | 18 | 17px | 2px |
 | 006 | Gothic 24 bold | 2px | 18 | 17px | 2px |
 | 007 | Gothic 28 | 2px | 24 | 22px | 2px |
@@ -109,6 +109,19 @@ Where the CJ stroke differs from the Latin stem, it is because no clean option
 exists: a 2px Han stroke needs a 17px body, which does not fit a 14px box (002),
 and the smallest clean 2px size is 18px, used for 005 against a 1px Latin. Both
 were checked on the watch and accepted.
+
+Slot 004 is the one slot with no clean option at all, and it accepts mixed
+strokes. It is the notification title on the Pebble 2 Duo's Small and Default
+settings (and the Time 2's Small). At 18px, the only size near it with an even
+2px stroke, its CJ was 17px against an 11px Latin cap, about 1.55x, and read as
+too tall on the Duo. At 12px it is the right height but 1px, too light next to
+the bold Latin. Every size between mixes 1px and 2px, and no thickening of the
+12px glyphs survives: plain dilation closes a counter in 40% of characters, and
+gap-preserving variants clog the dense ones (忠's top box turns solid). 15px was
+picked by eye from mock-ups as the compromise: 14px of body, about 1.27x the
+cap, with roughly 45% of straight strokes at 2px and 38% at 1px.
+`tools/packcheck.py` lists the slot under `ACCEPTED_THIN` so the report notes
+this instead of failing.
 
 The CJ in the large slots is taller than the Latin next to it, at about 1.2x
 the cap height. That is deliberate, and it is the Thai trade in reverse: Thai is
@@ -173,7 +186,10 @@ bearing; widening the advance instead breaks combining marks, which carry an
 advance of zero on purpose. This shipped once: Thai tone marks (◌่ ◌้ and the
 rest) each walked the pen forward a pixel, and a syllable like วันที่ยุ่ง, with
 five marks, drifted visibly off its base letters. The same dilation is used on
-the Thai side for slots 002 and 004; see section 5 of `README.md`.
+the Thai side for slots 002 and 004; see section 5 of `README.md`. There, an
+opt-in `dilate_advance` gives spacing letters their pixel back while keeping
+the marks in place; the CJ slots don't use it, since Han has wide side
+bearings to grow into.
 
 ## Sitting on the Latin baseline
 
@@ -252,9 +268,7 @@ Sources, all SIL OFL 1.1:
   Condensed, Droid Serif) used by watchfaces, not notifications, so a watchface
   that prints CJ shows wildcard boxes. Filling them would add roughly 2 MB.
 - **Slot 002 has 1px CJ** against 2px bold Latin. Nothing clean fits a 14px box.
-- **Slot 004's CJ fills its line box** (17px of body in 18px). A Latin
-  descender on the line above a Han character can reach into its top rows. Not
-  seen in practice, since titles are usually one line.
+- **Slot 004 has mixed 1px/2px CJ strokes**, by choice; see the slot table.
 - **Titles are wider than before.** A test title rendered at 166px of the 200px
   screen at the Small setting, so long mixed-script titles wrap a word sooner.
 - **Only 007/008/009 are an exact doubling** of Ark Pixel's 12px grid. At 18px
@@ -301,7 +315,7 @@ approved. **Its Small setting is the only new case:** the body comes from slot
 003, which no notification on the Time 2 uses. Slot 003's CJ is Ark Pixel at
 12px, the same height as the Latin capitals (11px ink against an 11px `H`;
 every other body slot is about 1.2x), while the title above it, slot 004, has
-17px CJ. Expect the body's CJ to look small next to the title. A fix would be
+14px CJ. Expect the body's CJ to look small next to the title. A fix would be
 a retune of slot 003 only, which the Time 2 would not notice in notifications.
 
 **Open discrepancy.** The firmware source gives the Time 2's Small body as

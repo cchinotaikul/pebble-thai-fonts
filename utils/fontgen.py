@@ -202,6 +202,7 @@ class Font:
         self.baseline_shift = 0
         self.load_flags = FT_MONO_FLAGS
         self.dilate = False
+        self.dilate_advance = False
 
     def set_dilate(self, enabled):
         """
@@ -219,6 +220,18 @@ class Font:
         closes a counter.
         """
         self.dilate = bool(enabled)
+
+    def set_dilate_advance(self, enabled):
+        """
+        Give each dilated spacing glyph one more pixel of advance.
+
+        Dilation widens a glyph by a pixel. Without this, the extra pixel comes
+        out of the gap to the next letter, which reads as cramped in tightly
+        spaced scripts like Thai. Glyphs with an advance of zero (combining
+        marks) are never changed, since an advance there would walk the pen
+        forward once per mark and push the marks off their base letters.
+        """
+        self.dilate_advance = bool(enabled)
 
     def set_hinting(self, mode):
         """
@@ -396,7 +409,16 @@ class Font:
             # an advance of zero on purpose. Giving a Thai tone mark an advance
             # of 1 walks the pen forward once per mark, so a syllable with a
             # stack of them drifts several pixels right of its base letters.
+            # The one exception is set_dilate_advance(), which widens only
+            # glyphs that already advance the pen.
+            if self.dilate_advance and int(advance) > 0:
+                advance += 1
         left = self.face.glyph.bitmap_left
+        if self.dilate and self.dilate_advance and int(advance) == 0:
+            # The letter before this zero-advance mark now advances one pixel
+            # further, so pull the mark back by the same pixel to keep it where
+            # it sat over its base letter before.
+            left -= 1
         bottom = self.max_height - self.face.glyph.bitmap_top + self.heightoffset
         bottom -= self.baseline_shift
         if self.dilate:

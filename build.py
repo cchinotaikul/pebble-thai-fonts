@@ -73,6 +73,7 @@ def build_font_objects(json_paths, fonts_metadata, variant, vert_size, pbff_type
                 font_obj.set_weight(variant_details.get('wght'))
                 font_obj.set_baseline_shift(variant_details.get('shift', 0))
                 font_obj.set_dilate(variant_details.get('dilate', False))
+                font_obj.set_dilate_advance(variant_details.get('dilate_advance', False))
                 if font_metadata.get('script', 'thai') == 'thai':
                     # Lift Thai tone marks clear of the above-vowels.
                     # CJ has no stacking marks, so this is a no-op there and is

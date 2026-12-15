@@ -93,12 +93,16 @@ SLOTS = {
 # so it is set per size group here rather than applied wherever 3px is wanted.
 HEIGHTS = {
     'small':        {'ark': 12, 'cubic': 11, 'noto': 12, 'stroke': 1},
-    # The notification title on the Small text-size setting is GOTHIC_18_BOLD,
-    # and 12px Han next to a 2px bold Latin reads as both too light and too
-    # small -- it is the only slot where the CJ body was no taller than the
-    # Latin cap. 18px is the smallest size at which a pixel font holds a clean
-    # 2px stroke, so the CJ here fills nearly the whole 18px line box.
-    'bold_small':   {'ark': 18, 'cubic': 18, 'noto': 16, 'stroke': 2},
+    # Slot 004, GOTHIC_18_BOLD, is the notification title on the Pebble 2 Duo's
+    # Small and Default settings and the Pebble Time 2's Small. It has no clean
+    # option. 2px Han strokes stay even only at 18px, which is 17px of body
+    # against an 11px Latin cap (1.55x) and read as too tall on the Duo; 12px is
+    # the right height but 1px and too light next to the 2px bold Latin; every
+    # size between mixes 1px and 2px, and thickening 12px glyphs to 2px clogs the
+    # dense characters. 15px is the compromise the user picked by eye: 14px of
+    # body (1.27x), with about 46% of straight strokes at 2px and 38% at 1px.
+    # The thin-stroke warning for this group is therefore expected.
+    'bold_small':   {'ark': 15, 'cubic': 15, 'noto': 14, 'stroke': 2},
     'large':        {'ark': 18, 'cubic': 18, 'noto': 16, 'stroke': 2},
     'larger':       {'ark': 24, 'cubic': 24, 'noto': 20, 'stroke': 2},
     'bold_larger':  {'ark': 24, 'cubic': 24, 'noto': 20, 'stroke': 2, 'dilate': True},

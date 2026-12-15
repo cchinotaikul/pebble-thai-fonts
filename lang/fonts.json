@@ -13,7 +13,8 @@
                 "height": 11,
                 "offset": 3,
                 "bold": false,
-                "dilate": true
+                "dilate": true,
+                "dilate_advance": true
             },
             "003": {
                 "ttf": "NotoSansThaiCond-Light.ttf",
@@ -26,7 +27,8 @@
                 "height": 14,
                 "offset": 4,
                 "bold": false,
-                "dilate": true
+                "dilate": true,
+                "dilate_advance": true
             },
             "005": {
                 "ttf": "NotoSansThaiCond-Light.ttf",
@@ -155,10 +157,10 @@
             },
             "004": {
                 "ttf": "ArkPixel12-zh_cn-subset.ttf",
-                "height": 18,
-                "offset": 0,
+                "height": 15,
+                "offset": 3,
                 "bold": false,
-                "shift": 2
+                "shift": 1
             },
             "005": {
                 "ttf": "ArkPixel12-zh_cn-subset.ttf",
@@ -234,10 +236,10 @@
             },
             "004": {
                 "ttf": "ArkPixel12-ja-subset.ttf",
-                "height": 18,
-                "offset": 0,
+                "height": 15,
+                "offset": 3,
                 "bold": false,
-                "shift": 2
+                "shift": 1
             },
             "005": {
                 "ttf": "ArkPixel12-ja-subset.ttf",
@@ -313,8 +315,8 @@
             },
             "004": {
                 "ttf": "Cubic11-cn-subset.ttf",
-                "height": 18,
-                "offset": 0,
+                "height": 15,
+                "offset": 3,
                 "bold": false,
                 "shift": 3
             },
@@ -392,8 +394,8 @@
             },
             "004": {
                 "ttf": "Cubic11-jp-subset.ttf",
-                "height": 18,
-                "offset": 0,
+                "height": 15,
+                "offset": 3,
                 "bold": false,
                 "shift": 3
             },
@@ -474,11 +476,11 @@
             },
             "004": {
                 "ttf": "NotoSansSC-CJsubset.ttf",
-                "height": 16,
-                "offset": 2,
+                "height": 14,
+                "offset": 4,
                 "bold": false,
                 "shift": 1,
-                "wght": 300
+                "wght": 350
             },
             "005": {
                 "ttf": "NotoSansSC-CJsubset.ttf",
@@ -562,11 +564,11 @@
             },
             "004": {
                 "ttf": "NotoSansJP-CJsubset.ttf",
-                "height": 16,
-                "offset": 2,
+                "height": 14,
+                "offset": 4,
                 "bold": false,
                 "shift": 1,
-                "wght": 100
+                "wght": 200
             },
             "005": {
                 "ttf": "NotoSansJP-CJsubset.ttf",

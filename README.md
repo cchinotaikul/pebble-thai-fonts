@@ -216,12 +216,17 @@ Two things dilation must get right, both handled in `Font.set_dilate()`:
 
 - **The baseline.** Growing downward would sink the glyph a row, so it is
   lifted one row to compensate and its bottom edge stays put.
-- **The advance.** It must not change. A dilated glyph grows into its side
-  bearing; widening the advance instead breaks combining marks, which carry
-  an advance of zero on purpose. Giving a tone mark an advance of 1 walks the
-  pen forward once per mark, so a syllable with a stack of them (วันที่ยุ่ง
-  has five) drifts several pixels right of its base letters. This was
-  shipped once and caught on hardware.
+- **The advance.** Combining marks carry an advance of zero on purpose, and
+  must keep it. Giving a tone mark an advance of 1 walks the pen forward once
+  per mark, so a syllable with a stack of them (วันที่ยุ่ง has five) drifts
+  several pixels right of its base letters. This was shipped once and caught
+  on hardware. The first fix left every advance alone, so the extra pixel of
+  a dilated letter came out of the gap to the next letter, and on the
+  Pebble 2 Duo the title read as cramped. So the dilated slots now also set
+  `dilate_advance` (`Font.set_dilate_advance()`): spacing letters get one
+  more pixel of advance, and zero-advance marks are pulled back one pixel to
+  match, which leaves every mark exactly where it was over its base letter
+  (checked against the previous pack).
 
 Unlike `fauxbold`, which only widens horizontally and so leaves horizontal
 strokes thin, dilation thickens every stroke by the same amount -- which is

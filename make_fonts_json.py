@@ -34,7 +34,12 @@ from utils.fontgen import FT_MONO_FLAGS, Font, FontType, THAI_LEVEL1, THAI_LEVEL
 #
 # A fourth element pins the pixel height instead of deriving it from the cap
 # target. A fifth, if True, dilates the rendered glyphs by one pixel -- see
-# Font.set_dilate() in utils/fontgen.py.
+# Font.set_dilate() in utils/fontgen.py. A dilated slot also gets
+# dilate_advance (Font.set_dilate_advance()): each letter is a pixel wider after
+# dilating, and without a pixel more advance that pixel comes out of the gap to
+# the next letter, which on the Pebble 2 Duo read as cramped. Combining marks
+# keep their zero advance and are pulled back the same pixel, so they stay
+# exactly where they sat over their base letters.
 SLOTS = {
     # Gothic system fonts -- weight matched to the Latin stem width.
     "001": (14, 6, "NotoSansThaiCond-Light.ttf"),
@@ -130,6 +135,7 @@ for slot, spec in sorted(SLOTS.items()):
     }
     if dilate:
         variants[slot]["dilate"] = True
+        variants[slot]["dilate_advance"] = True
     weight = ttf.replace('NotoSansThaiCond-', '').replace('.ttf', '')
     print(f"{slot:>5s} {box:4d} {weight:>10s} {height:3d} "
           f"{cap_height(ttf, height):4d} {headroom(ttf, box, height):5d} {need:5d}")
