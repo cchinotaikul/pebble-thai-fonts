@@ -4,8 +4,9 @@ This document covers the CJ (Chinese, Japanese) extension of the Thai language
 pack. The Thai side is documented in the main `README.md`; everything here is
 about the Han, kana and CJK punctuation glyphs added on top of it.
 
-**Status (14 Dec 2026):** built, and confirmed on a Pebble Time 2 at all three
-notification text sizes (Small, Default, Large). Added to this repo in
+**Status (15 Dec 2026):** built, and confirmed on a Pebble Time 2 at all three
+notification text sizes (Small, Default, Large) and on a Pebble 2 Duo, after
+slot 004 was retuned for it (see the slot table). Added to this repo in
 December 2026 as `cj-thai-langpack.pbl`, alongside the Thai-only pack.
 
 ## What's in it
@@ -39,15 +40,17 @@ small change in `make_cj_charsets.py`.
 ## The notification text-size setting picks different slots
 
 PebbleOS does not scale one font for the notification text-size setting; it
-switches which slots it draws from, in title/body pairs one step apart:
+switches which slots it draws from, in title/body pairs. On the Pebble Time 2:
 
 | Text size | Title | Body |
 |---|---|---|
-| Small | 004 GOTHIC_18_BOLD | 005 GOTHIC_24 |
+| Small | 004 GOTHIC_18_BOLD | 006 GOTHIC_24_BOLD |
 | Default | 006 GOTHIC_24_BOLD | 007 GOTHIC_28 |
 | Large | 008 GOTHIC_28_BOLD | 009 GOTHIC_36 |
 
-So a slot left unfilled or badly tuned shows up on exactly one setting. That is
+So a slot left unfilled or badly tuned shows up only on the settings that use
+it. (The Small body was first read off photos as slot 005; the firmware source
+and a later photo of bold body text at Small both show 006.) That is
 why the problems below were found one setting at a time, and why any future
 change needs testing at all three sizes.
 
@@ -279,9 +282,12 @@ Sources, all SIL OFL 1.1:
 
 ## Pebble 2 Duo
 
-Not yet tested on hardware. Checked against the PebbleOS source
-(coredevices/PebbleOS, 14 Dec 2026), the same `.pbl` is valid on the Pebble 2
-Duo, and no new sizes are needed:
+Tested on hardware in December 2026. The first test found the notification
+title (slot 004) too tall in Chinese and cramped in Thai on the Small and
+Default settings; slot 004 was then retuned (15px CJ, and `dilate_advance` for
+the Thai), and the result looked fine on the watch. Checked against the
+PebbleOS source (coredevices/PebbleOS, 14 Dec 2026), the same `.pbl` is valid
+on both watches, and no new sizes are needed:
 
 - **Same slot numbering.** The language-pack resource list is defined once, in
   the base resource map (`pebble/resources/normal/base/resource_map.json`,
@@ -315,11 +321,14 @@ approved. **Its Small setting is the only new case:** the body comes from slot
 003, which no notification on the Time 2 uses. Slot 003's CJ is Ark Pixel at
 12px, the same height as the Latin capitals (11px ink against an 11px `H`;
 every other body slot is about 1.2x), while the title above it, slot 004, has
-14px CJ. Expect the body's CJ to look small next to the title. A fix would be
-a retune of slot 003 only, which the Time 2 would not notice in notifications.
+14px CJ, so the body's CJ is expected to look a little small next to the
+title. It looked fine in a first round of testing on the Duo but has not had a
+dedicated check. If it ever needs a fix, that is a retune of slot 003 only,
+which the Time 2 would not notice in notifications.
 
-**Open discrepancy.** The firmware source gives the Time 2's Small body as
-GOTHIC_24_BOLD (slot 006), both in the September 2026 code and now. The table
-near the top of this document, measured from photos, says slot 005
-(GOTHIC_24). Both slots are filled and tuned, so it made no visible difference;
-a quick check is whether the English body text at Small looks bold.
+**Resolved discrepancy.** The table near the top of this document first gave
+the Time 2's Small body as slot 005 (GOTHIC_24), read off photos. The firmware
+source gives GOTHIC_24_BOLD (slot 006), both in the September 2026 code and
+now, and a photo of the Time 2 at Small (December 2026) shows bold body text,
+so 006 is right and the table has been corrected. Both slots were filled and
+tuned, which is why it made no visible difference.

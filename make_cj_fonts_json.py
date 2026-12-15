@@ -40,14 +40,15 @@ CJ_HINTING = 'none'
 
 # slot: (line box, size group, renaissance pbff, Latin stem width in px)
 #
-# The notification text-size setting picks a PAIR of slots, one step apart on
-# the size ladder, rather than scaling one font:
+# The notification text-size setting picks a PAIR of slots rather than
+# scaling one font. On the Pebble Time 2:
 #
-#   Small    title 004 GOTHIC_18_BOLD   body 005 GOTHIC_24
+#   Small    title 004 GOTHIC_18_BOLD   body 006 GOTHIC_24_BOLD
 #   Default  title 006 GOTHIC_24_BOLD   body 007 GOTHIC_28
 #   Large    title 008 GOTHIC_28_BOLD   body 009 GOTHIC_36
 #
-# so a slot left unfilled or badly tuned only shows up on one setting.
+# so a slot left unfilled or badly tuned only shows up on the settings that use
+# it. The Pebble 2 Duo uses different pairs; see docs/CJ.md.
 # Leaving them empty is why CJ came out as wildcard boxes on that setting while
 # Thai and Latin rendered.
 #

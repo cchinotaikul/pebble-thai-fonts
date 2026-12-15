@@ -12,13 +12,13 @@ into the descenders of the line above.
 
 The Gothic slots are not all used at once. PebbleOS switches which slots it
 draws notifications from with the notification text-size setting, in
-title/body pairs one step apart on the size ladder:
+title/body pairs. On the Pebble Time 2 (the Pebble 2 Duo's are in docs/CJ.md):
 
-    Small    title 004 GOTHIC_18_BOLD   body 005 GOTHIC_24
+    Small    title 004 GOTHIC_18_BOLD   body 006 GOTHIC_24_BOLD
     Default  title 006 GOTHIC_24_BOLD   body 007 GOTHIC_28
     Large    title 008 GOTHIC_28_BOLD   body 009 GOTHIC_36
 
-so a slot tuned badly only shows up on one setting. Slots 002, 004, 009 and
+so a slot tuned badly only shows up on the settings that use it. Slots 002, 004, 009 and
 010 were retuned after testing Small and Large on the watch.
 """
 

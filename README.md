@@ -28,7 +28,7 @@ the fixes' methods correctly.
 _______________________________
 
 A Thai display-character pack for Pebble watches (built and tested on the
-**Pebble Time 2**), generated with
+**Pebble Time 2**, and also tested on the **Pebble 2 Duo**), generated with
 [Pyxzure/pebble-lang-gen](https://github.com/Pyxzure/pebble-lang-gen).
 Drop in `thai-langpack.pbl` to read Thai text — SMS, notifications, weather,
 calendar — on an otherwise-English watch, without a full interface
@@ -63,7 +63,8 @@ use Japanese shapes. The CJ glyphs come mostly from pixel fonts, because
 outline fonts rendered to 1 bit can't hold an even stroke width at these
 sizes. It fills the system text slots 001-010 (notifications, menus, most
 apps); the watchface display fonts 011-020 have Thai only. It has been
-tested on a Pebble Time 2 at all three notification text sizes.
+tested on a Pebble Time 2 at all three notification text sizes, and on a
+Pebble 2 Duo, for which the notification title's Chinese was made smaller.
 
 The design, the measurements behind it and its known limitations are in
 [`docs/CJ.md`](docs/CJ.md).
@@ -182,16 +183,17 @@ using real weight files.
 The weights above were tuned against the Default notification text size, and
 two slots at each end of the range turned out wrong once the other sizes were
 tried on the watch. That is because PebbleOS doesn't scale one font for the
-text-size setting -- it switches which slots it draws from, in title/body pairs
-one step apart:
+text-size setting -- it switches which slots it draws from, in title/body
+pairs. On the Pebble Time 2:
 
 | Text size | Title | Body |
 |---|---|---|
-| Small | 004 GOTHIC_18_BOLD | 005 GOTHIC_24 |
+| Small | 004 GOTHIC_18_BOLD | 006 GOTHIC_24_BOLD |
 | Default | 006 GOTHIC_24_BOLD | 007 GOTHIC_28 |
 | Large | 008 GOTHIC_28_BOLD | 009 GOTHIC_36 |
 
-So a badly tuned slot only shows up on one setting.
+So a badly tuned slot only shows up on the settings that use it. (The Pebble
+2 Duo uses different pairs; see `docs/CJ.md`.)
 
 **Large: the body read inconsistent against the English (slots 009/010).**
 Gothic 36 has 2px stems (3px bold) -- measured off a photo of the watch, since
@@ -286,12 +288,17 @@ consistency per slot.
 
 ## Installing
 
-1. Save `langpack.pbl` to your phone (Files/Downloads) rather than opening
-   it straight from a browser tab — some Android browsers corrupt the
-   install this way.
+1. Save `thai-langpack.pbl` (or `cj-thai-langpack.pbl`) to your phone
+   (Files/Downloads) rather than opening it straight from a browser tab —
+   some Android browsers corrupt the install this way.
 2. Open the file with the Pebble app and confirm.
-3. The watch reboots with the new pack loaded. This replaces whichever
-   language pack is currently installed — the watch holds one at a time.
+3. The watch reboots with the new pack loaded.
+
+The Pebble app can install more than one language pack at a time (current
+PebbleOS firmware has room for four, and checks all of them when drawing
+text), so this can sit alongside a pack for another language. Install one of
+this repo's two packs, though, not both: the Thai + Chinese + Japanese pack
+already contains everything in the Thai-only one.
 
 ## License
 

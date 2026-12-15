@@ -63,9 +63,11 @@ GOTHIC = {'001': (14, '14'), '002': (14, '14_bold'), '003': (18, '18'),
           '007': (28, '28'), '008': (28, '28_bold'), '009': (36, None),
           '010': (36, None)}
 
-# Which notification role each Gothic slot plays, per text-size setting.
-ROLE = {'004': 'Small title', '005': 'Small body', '006': 'Default title',
-        '007': 'Default body', '008': 'Large title', '009': 'Large body'}
+# Which notification role each Gothic slot plays on the Pebble Time 2, per
+# text-size setting (S/D/L = Small/Default/Large). Slot 006 is both the Small
+# body and the Default title. The Pebble 2 Duo's roles are in docs/CJ.md.
+ROLE = {'004': 'S title', '006': 'S body/D title', '007': 'D body',
+        '008': 'L title', '009': 'L body'}
 
 THAI_SAMPLE = ('กรุณามาให้ตรงเวลาสวัสดีปีใหม่ประชุมพรุ่งนี้ครับผมงานบ้านเมือง'
                'อากาศดีขอบคุณมากนะโรงเรียนหนังสือประเทศไทยเดินทางปลอดภัย')
