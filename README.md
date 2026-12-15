@@ -242,6 +242,13 @@ why it only works on a glyph that is already uniform to begin with.
   condition in the source font, not something introduced by this fork.
 - **ำ (sara am)** has its own circle baked into the glyph at above-vowel
   height, so a raised tone mark can still lightly touch it (น้ำ).
+- **ต, ด and ๓ look alike in the bold titles** (slots 002 and 004). At
+  11-14px the details that tell them apart -- ต's notch at the top, the
+  curl at the bottom left of ต and ด, ๓'s dip at the top -- are a single
+  pixel wide, and dilating to the bold weight fills them in. Left as is on
+  purpose: context makes the letter clear, and the bold faces are only used
+  for titles. A gap-preserving dilation was tested; it keeps the details but
+  leaves about 18% of strokes at 1px against the bold Latin.
 - **Thai headroom at slots 009/010 is 1-2px short of the guideline** (4-5
   blank rows above the tallest mark against a target of 6), a side effect of
   pinning the height at 28px. Not seen to cause trouble on the watch so far.
