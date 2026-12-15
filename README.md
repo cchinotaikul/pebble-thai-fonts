@@ -9,9 +9,9 @@ used Claude to help generate my own, based on Pyxzure's tool.
 
 After a few iterations, I think it came up with a good character pack that is
 more legible and consistent with the Latin characters, so I'm sharing the
-pack and the tools created by Clade in case others want to use and build on it.
-It is specific to Thai legibility so may not very helpful generally for other
-languages' characters.
+pack and the tools created by Claude in case others want to use and build on it.
+It was specific to Thai, but I have since added Chinese and Japanese
+characters as additional options 
 
 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
   <img src="https://github.com/cchinotaikul/pebble-thai-fonts/blob/main/photos/photo_1.jpg?raw=true" alt="Screenshot from Pebble display" width="200">
